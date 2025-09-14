@@ -13,6 +13,8 @@ public abstract class GravityArea : MonoBehaviour
     }
     
     public abstract Vector3 GetGravityDirection(GravityBody _gravityBody);
+
+     public abstract Vector3 GetRealGravity(GravityBody _gravityBody);
     
     private void OnTriggerEnter(Collider other)
     {

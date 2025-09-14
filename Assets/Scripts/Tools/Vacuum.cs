@@ -11,10 +11,12 @@ public class Vacuum : Tool
 
     [SerializeField] private Transform vaccumHole;
     [SerializeField] private SphereCollider sphereCollider;
+    [SerializeField] private ParticleSystem effect;
 
     public override void Execute()
     {
         sphereCollider.enabled = true;
+        effect?.Play();
         CheckObjectsInSphere();
         foreach (GameObject rubble in suckPool)
         {
@@ -24,6 +26,7 @@ public class Vacuum : Tool
 
     public override void Stop()
     {
+        effect?.Pause();
         sphereCollider.enabled = false;
         suckPool.Clear();
         inSuckPool.Clear();

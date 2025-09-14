@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine. InputSystem;
@@ -21,6 +20,8 @@ public class PlayerController : MonoBehaviour
 
     private Vector3 movement;
 
+    private Vector3 acutalForward, actualRight;
+
     private Vector2 moveInput;
     private Vector2 rotValue;
 
@@ -34,11 +35,14 @@ public class PlayerController : MonoBehaviour
     private bool isPresingAction = false;
 
     [SerializeField] private GameObject[] tools;
+
+    [SerializeField] private Transform gimble;
+
+    [SerializeField] private float gimbleHeight, gimbleRadius;
    
     void Awake()
     {
         playerInput = new InputMaster();
-        //anim = GetComponent<Animator>();
         rigidbody = GetComponent<Rigidbody>();
 
         mainCamera = Camera.main.transform;
@@ -63,64 +67,35 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if( rotValue != Vector2.zero) stalker.rotation = Quaternion.Euler(0f, rotValue.x * 5f, 0f);
-
         if (moveInput != Vector2.zero)//########################
         {
             Movement(speed);
         }
 
         if (isPresingAction) tools[start].GetComponent<Tool>()?.Execute();
-
         if (!isPresingAction) tools[start].GetComponent<Tool>()?.Stop();
-
-        
-
-        // Debug.DrawLine(transform.position, transform.position + (transform.forward * movement.z + transform.right * movement.x));
-        // Debug.DrawLine(transform.position, transform.position + transform.up * 3);
-
-        //print(Vector3.Angle(transform.position + (transform.forward * movement.z + transform.right * movement.x), transform.up));
     }
-
+    
     private void Movement(float speed)
     {
-        // float targetAngle = Mathf.Atan2((movement.x * transform.forward).magnitude, (movement.z * transform.right).magnitude);              
-        // float smoothAngle = Mathf.SmoothDampAngle(transform.up.magnitude, targetAngle, ref rotSpeed, 1 );
-        // transform.rotation = Quaternion.AngleAxis(smoothAngle, transform.InverseTransformDirection(transform.up));
+        acutalForward = Vector3.Cross(mainCamera.right, transform.up);
+        actualRight = Vector3.Cross(transform.up, acutalForward);
 
-        // Vector3 moveDir = Quaternion.AngleAxis(smoothAngle, transform.InverseTransformDirection(transform.up)) * transform.forward;
+        Vector3 direction = (acutalForward * movement.z + actualRight * movement.x).normalized;
 
-        //    Quaternion targetRot = Quaternion.LookRotation(transform.position + rigidbody.velocity, transform.up);
-        //         // Nur die Y-Achse behalten
-        //     targetRot = Quaternion.Euler(0f, targetRot.eulerAngles.y, 0f) * Quaternion.Euler(transform.rotation.eulerAngles.x, targetRot.eulerAngles.y, transform.rotation.eulerAngles.z);
-        //     targetRot = Quaternion.Euler(0f, targetRot.eulerAngles.y, 0f) * Quaternion.Euler(transform.rotation.eulerAngles.x, targetRot.eulerAngles.y, transform.rotation.eulerAngles.z);
-        //     transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, rotSpeed * Time.deltaTime);
-
-        // transform.position += speed * Time.deltaTime * (transform.forward * movement.z + transform.right * movement.x);
-
-        print((transform.forward * movement.z + transform.right * movement.x));
-
-        Vector3 actuallForward = Vector3.Cross(mainCamera.right, transform.up);
-        Vector3 actualRight = Vector3.Cross(transform.up, actuallForward);
-
-        Vector3 direction = (actuallForward * movement.z + actualRight * movement.x).normalized;
-
-        Debug.DrawLine(transform.position, transform.position + actuallForward * 10, Color.blue);
+        Debug.DrawLine(transform.position, transform.position + acutalForward * 10, Color.blue);
         Debug.DrawLine(transform.position, transform.position + actualRight * 10, Color.red);
 
         Debug.DrawLine(transform.position, transform.position + direction * 5, Color.green);
-        
+
 
         rigidbody.MovePosition(rigidbody.position + direction * (speed * Time.deltaTime));
-        
+
         Quaternion targetRotation = Quaternion.LookRotation(direction, transform.up);
 
-        // Sanft rotieren
         Quaternion newRotation = Quaternion.Slerp(rigidbody.rotation, targetRotation, Time.fixedDeltaTime * 3f);
         rigidbody.MoveRotation(newRotation);
     }
-
-    
 
     private void Jump()
     {
@@ -143,12 +118,11 @@ public class PlayerController : MonoBehaviour
 
         movement = new Vector3(moveInput.x, 0, moveInput.y);
         movement = movement.normalized;
-
     }
     
     private void CamRotation(InputAction.CallbackContext context)
     {
-        rotValue = context.ReadValue<Vector2>();
+        rotValue =context.ReadValue<Vector2>();
     }
 
     private void Scroll(InputAction.CallbackContext context)
@@ -184,14 +158,6 @@ public class PlayerController : MonoBehaviour
             tools[start].SetActive(true);
             tools[start - 1].SetActive(false);
         }
-
-    }
-
-    private void OnCollisionEnter(Collision col)
-    {
-        // if(col.gameObject.CompareTag("ground"))
-        // {
-        // }
     }
 
     void OnEnable()

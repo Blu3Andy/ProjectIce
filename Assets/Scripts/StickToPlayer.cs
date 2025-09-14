@@ -11,4 +11,9 @@ public class StickToPlayer : MonoBehaviour
     {
         transform.position = player.position;
     }
+
+    private void FixedUpdate()
+    {
+         transform.up = Vector3.Slerp(transform.up, player.up, 5f * Time.fixedDeltaTime);
+    }
 }

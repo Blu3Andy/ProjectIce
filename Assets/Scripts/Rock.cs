@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 
 using UnityEngine;
+using UnityEngine.VFX;
 
 public class Rock : MonoBehaviour
 {
@@ -18,6 +19,8 @@ public class Rock : MonoBehaviour
     private float displaceAngle;
 
     [SerializeField] private bool debug = false;
+
+    [SerializeField] private VisualEffect poof;
 
     public void IntiateSpawn()
     {
@@ -54,5 +57,12 @@ public class Rock : MonoBehaviour
 
         displacePosition = eq;
         return displacePosition;
+    }
+
+    public void PlayPoof(int amount)
+    {
+        if (poof == null) return;
+        poof.SetInt("Amount", amount);
+        poof.Play();
     }
 }

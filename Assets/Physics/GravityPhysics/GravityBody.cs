@@ -6,6 +6,9 @@ using UnityEngine;
 public class GravityBody : MonoBehaviour
 {
     [SerializeField] private float GRAVITY_FORCE = 800;
+
+    [SerializeField] private Vector3 test;
+    [SerializeField] private float gravityMagnituede;
     
     public Vector3 GravityDirection
     {
@@ -14,6 +17,16 @@ public class GravityBody : MonoBehaviour
             if (_gravityAreas.Count == 0) return Vector3.zero;
             _gravityAreas.Sort((area1, area2) => area1.Priority.CompareTo(area2.Priority));
             return _gravityAreas.Last().GetGravityDirection(this).normalized;
+        }
+    }
+
+    public Vector3 RealGravity
+    {
+        get
+        {
+            if (_gravityAreas.Count == 0) return Vector3.zero;
+            _gravityAreas.Sort((area1, area2) => area1.Priority.CompareTo(area2.Priority));
+            return _gravityAreas.Last().GetRealGravity(this);
         }
     }
 
@@ -28,10 +41,13 @@ public class GravityBody : MonoBehaviour
 
     void FixedUpdate()
     {
+
+        test = GravityDirection;
+        gravityMagnituede = _rigidbody.velocity.magnitude;
         _rigidbody.AddForce(GravityDirection * (GRAVITY_FORCE * Time.fixedDeltaTime), ForceMode.Acceleration);
 
         Quaternion upRotation = Quaternion.FromToRotation(transform.up, -GravityDirection);
-        Quaternion newRotation = Quaternion.Slerp(_rigidbody.rotation, upRotation * _rigidbody.rotation, Time.fixedDeltaTime * 3f); ;
+        Quaternion newRotation = Quaternion.Slerp(_rigidbody.rotation, upRotation * _rigidbody.rotation, Time.fixedDeltaTime * 3f); 
         _rigidbody.MoveRotation(newRotation);
 
         Debug.DrawLine(transform.position, transform.position + _rigidbody.velocity * _rigidbody.velocity.magnitude);
